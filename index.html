@@ -13804,6 +13804,13 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
         this.appData.messages.push(firstMessage);
         this.renderMessages();
         
+        // 第一条消息立即发系统通知（与参考文件一致）
+        {
+            const partnerName = this.appData.otherInfo?.nickname || '对方';
+            const firstBody = firstMsg.type === 'sticker' ? '[表情包]' : (firstMsg.data || '发来了一条消息');
+            this.sendSimpleNotification(partnerName, firstBody);
+        }
+        
         if (messagesToSend.length > 1) {
             for (let i = 1; i < messagesToSend.length; i++) {
                 // 每条后续消息也随机选择群成员（如果需要，可以改为沿用第一条，这里选择独立随机）
@@ -13828,6 +13835,11 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                     
                     this.appData.messages.push(additionalMessage);
                     this.renderMessages();
+                    
+                    // 每条消息渲染后立即单独发一条系统通知（与参考文件一致）
+                    const partnerName = this.appData.otherInfo?.nickname || '对方';
+                    const msgBody = msg.type === 'sticker' ? '[表情包]' : (msg.data || '发来了一条消息');
+                    this.sendSimpleNotification(partnerName, msgBody);
                     
                     if (i === messagesToSend.length - 1) {
                         const stickerCount = messagesToSend.filter(m => m.type === 'sticker').length;
@@ -14009,6 +14021,15 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
             `对方回复了${selectedPhrases.length}张塔罗牌 🔮`;
         
         this.showNotification(notificationText);
+        
+        // 发送系统通知（塔罗回复，与参考文件一致）
+        const tarotDelay = selectedPhrases.length > 1 ? (selectedPhrases.length - 1) * 1000 + 600 : 0;
+        setTimeout(() => {
+            const partnerName = this.appData.otherInfo?.nickname || '对方';
+            const tarotText = selectedPhrases.slice(0, 3).join(' ');
+            this.sendSimpleNotification(partnerName, tarotText);
+        }, tarotDelay);
+        
         this.saveAllData();
     }
     
@@ -14087,6 +14108,13 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                 this.appData.messages.push(firstMessage);
                 this.renderMessages();
                 
+                // 第一条主动消息立即发系统通知（与参考文件一致）
+                {
+                    const autoPartnerName = this.appData.otherInfo?.nickname || '对方';
+                    const autoFirstBody = firstMsg.type === 'sticker' ? '[表情包]' : (firstMsg.data || '发来了一条消息');
+                    this.sendSimpleNotification(autoPartnerName, autoFirstBody);
+                }
+                
                 if (messagesToSend.length > 1) {
                     for (let i = 1; i < messagesToSend.length; i++) {
                         // 后续消息随机选择成员
@@ -14111,6 +14139,11 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                             
                             this.appData.messages.push(additionalMessage);
                             this.renderMessages();
+                            
+                            // 每条主动消息发系统通知（与参考文件一致）
+                            const autoPartnerName = this.appData.otherInfo?.nickname || '对方';
+                            const autoBody = msg.type === 'sticker' ? '[表情包]' : (msg.data || '发来了一条消息');
+                            this.sendSimpleNotification(autoPartnerName, autoBody);
                         }, (i * 800) + Math.random() * 500);
                     }
                 }
